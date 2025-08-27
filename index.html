@@ -90,6 +90,40 @@
                                 <td>${item.namaJurusan}</td>
                                 <td>${item.guruJurusan}</td>
                                 <td>
+
+                                    <!-- Button edit -->
+                                        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal${item.id}">
+                                        Edit
+                                        </button>
+
+                                    <!-- Modal Edit -->
+                                        <div class="modal fade" id="editModal${item.id}" tabindex="-1" aria-labelledby="editLabel${item.id}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                            <form id="editForm${item.id}" onsubmit="updateUser(event, ${item.id})">
+                                                <div class="modal-header">
+                                                    <h1 class="modal-title fs-5" id="editLabel${item.id}">Update Jurusan</h1>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Nama Jurusan</label>
+                                                        <input type="text" class="form-control" name="namaJurusan" value="${item.namaJurusan}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Nama Guru</label>
+                                                        <input type="text" class="form-control" name="guruJurusan" value="${item.guruJurusan}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                <button type="submit" class="btn btn-primary">Update</button>
+                                                </div>
+                                            </form>
+                                            </div>
+                                        </div>
+                                        </div>
+
                                     <!-- Button trigger modal -->
                                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteJurusan-${item.id}">
                                     Delete
@@ -143,11 +177,28 @@
             console.log(result);
             renderTable();
             document.getElementsByClassName('modal-backdrop')[0].remove();
-        });
-
-       
-        
+        });   
     }
+
+    function updateUser(event, id) {
+        event.preventDefault();
+        let form = document.getElementById(`editForm${id}`);
+        let formData = new FormData(form);
+        let data = Object.fromEntries(formData.entries());
+
+        fetch(`http://localhost:8000/api/jurusan/update.php?id=${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+          console.log('User updated:', result);
+          renderTable();
+          bootstrap.Modal.getInstance(document.getElementById(`editModal${id}`)).hide();
+        })
+        .catch(error => console.error('Error updating user:', error));
+      }
 
      // Tambah Data
         document.getElementById('addForm').addEventListener('submit', function(e) {
